@@ -20,13 +20,22 @@ channels:
   - "@DwarkeshPatel"
   - "@AurelieLeveau"
 
+# Invités PRIORITAIRES : tout leur historique est fouillé (pas seulement la semaine),
+# avec un seuil de note plus bas. Les vidéos passent en tête de la playlist du mois.
+priority_guests:
+  - "Xavier Niel"
+priority_threshold: 6
+
+# Archives : chaque run ajoute aussi jusqu'à N vidéos plus anciennes de qualité
+archive_per_run: 5
+archive_guests_per_run: 3 # invités normaux dont l'historique est fouillé à chaque run, à tour de rôle
+
 # Invités suivis à travers TOUS les podcasts (recherche YouTube, vidéos > 20 min).
 # Coût : 100 unités de quota par nom et par exécution (quota gratuit : 10 000/jour).
 guests:
   - "Tobi Lütke"
   - "Jensen Huang"
   - "David Heinemeier Hansson"
-  - "Xavier Niel"
   - "Oussama Amar"
   - "Matthieu Pigasse"
   - "Jean de La Rochebrochard"

@@ -85,6 +85,23 @@ def from_guests(yt, cfg, state, since):
     return ids
 
 
+def from_archive(yt, cfg, state):
+    """Vidéos plus anciennes : tout l'historique des invités prioritaires,
+    plus quelques invités normaux à tour de rôle (100 unités de quota / nom)."""
+    priority = cfg.get("priority_guests", [])
+    others = [g for g in dict.fromkeys(cfg["guests"] + state["learned"]["guests"]) if g not in priority]
+    n, start = cfg.get("archive_guests_per_run", 3), state.get("archive_cursor", 0)
+    rotation = [others[(start + i) % len(others)] for i in range(min(n, len(others)))] if others else []
+    state["archive_cursor"] = start + len(rotation)
+    found = {}
+    for name, prio in [(g, True) for g in priority] + [(g, False) for g in rotation]:
+        res = call(yt.search().list(part="id", q=f'"{name}"', type="video", videoDuration="long",
+                                    maxResults=25 if prio else 10, order="relevance"))
+        for i in res.get("items", []):
+            found[i["id"]["videoId"]] = found.get(i["id"]["videoId"]) or (name if prio else None)
+    return found
+
+
 def duration_min(iso):
     m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso)
     h, mi, s = (int(x or 0) for x in m.groups())
@@ -128,6 +145,10 @@ def score(videos, cfg, state):
         f"PROFIL :\n{cfg['profile']}\n\n"
         + (f"SES RETOURS (prioritaires sur le profil en cas de doute) :\n{fb}\n\n" if fb else "")
         + f"GRILLE :\n{cfg['criteria']}\n\n"
+        "Certaines vidéos ont un champ invite_prioritaire : c'est une personne qu'il veut suivre en priorité. "
+        "Note-les généreusement si cette personne s'exprime vraiment longuement (interview, conférence), "
+        "et bas si c'est seulement une vidéo qui parle d'elle ou un extrait. Les vidéos anciennes (archive=true) "
+        "sont bienvenues tant qu'elles restent intéressantes aujourd'hui.\n\n"
         "Réponds UNIQUEMENT par un tableau JSON, sans texte ni balises autour : "
         '[{"id": "...", "score": 0-10, "raison": "une phrase en français"}]'
     )
@@ -302,7 +323,7 @@ def process_seeds(yt, cfg, state, seed_id, month_id):
             L["channels"][v["channel_id"]] = v["channel"]
             L["blocked"].pop(v["channel_id"], None)
         guest = d.get("guest")
-        if guest and guest not in cfg["guests"] and guest not in L["guests"]:
+        if guest and guest not in cfg["guests"] + cfg.get("priority_guests", []) and guest not in L["guests"]:
             L["guests"] = (L["guests"] + [guest])[-cfg.get("max_learned_guests", 25):]
         L["seeds"].append({"title": v["title"], "channel": v["channel"]})
         state["seen"][vid] = NOW.isoformat()
@@ -397,22 +418,48 @@ def main():
 
         # 2. Nouvelles vidéos
         ids = from_channels(yt, cfg, state, since) | from_guests(yt, cfg, state, since)
-        ids -= set(state["seen"])
-        videos = [v for v in details(yt, ids)
+        archive = from_archive(yt, cfg, state)
+        done = set(state["seen"]) | set(state["added"]) | set(state.setdefault("archive_seen", []))
+        queued = {q["id"] for q in state.setdefault("archive_queue", [])}
+        all_ids = (ids | set(archive)) - done - queued
+        videos = [v for v in details(yt, all_ids)
                   if v["minutes"] >= cfg["min_duration_min"] and v["channel_id"] not in state["learned"]["blocked"]]
+        for v in videos:
+            v["archive"] = v["id"] in archive and v["id"] not in ids
+            if archive.get(v["id"]):
+                v["invite_prioritaire"] = archive[v["id"]]
         print(f"{len(videos)} nouvelles vidéos à évaluer")
 
         scores = score(videos, cfg, state) if videos else {}
-        picks, rejects = [], []
+        picks, rejects, archive_ok = [], [], []
         for v in videos:
             s = scores.get(v["id"])
-            state["seen"][v["id"]] = NOW.isoformat()
+            if v["archive"]:
+                state["archive_seen"].append(v["id"])
+            else:
+                state["seen"][v["id"]] = NOW.isoformat()
             if not s:
                 continue
             v.update(score=s["score"], raison=s["raison"])
-            (picks if s["score"] >= cfg["score_threshold"] else rejects).append(v)
+            limit = cfg.get("priority_threshold", 6) if v.get("invite_prioritaire") else cfg["score_threshold"]
+            if s["score"] < limit:
+                rejects.append(v)
+            elif v["archive"]:
+                archive_ok.append(v)
+            else:
+                picks.append(v)
 
-        picks.sort(key=lambda v: -v["score"])
+        # Archives : priorité aux invités prioritaires, puis meilleure note ; le surplus attend les runs suivants
+        queue = state["archive_queue"] + [{k: v[k] for k in ("id", "title", "channel", "channel_id", "minutes",
+                                                              "score", "raison")} | {"prio": bool(v.get("invite_prioritaire"))}
+                                          for v in archive_ok]
+        queue.sort(key=lambda v: (not v["prio"], -v["score"]))
+        n = cfg.get("archive_per_run", 5)
+        picks += [dict(v, archive=True) for v in queue[:n]]
+        state["archive_queue"] = queue[n:]
+        state["archive_seen"] = state["archive_seen"][-5000:]
+
+        picks.sort(key=lambda v: (not v.get("prio"), -v["score"]))
         for v in picks:
             if add_to_playlist(yt, month_id, v["id"]):
                 state["added"][v["id"]] = {"title": v["title"], "channel": v["channel"],
@@ -427,7 +474,7 @@ def main():
         lines.append("")
     lines.append("## Retenues\n")
     for v in picks:
-        lines.append(f"- **{v['score']}/10** [{v['title']}](https://youtu.be/{v['id']}) "
+        lines.append(f"- **{v['score']}/10** {'⭐ ' if v.get('prio') else ''}{'🗄️ ' if v.get('archive') else ''}[{v['title']}](https://youtu.be/{v['id']}) "
                      f"— {v['channel']}, {v['minutes']} min  \n  {v['raison']}")
     lines.append("\n<details><summary>Écartées</summary>\n")
     for v in sorted(rejects, key=lambda v: -v["score"]):

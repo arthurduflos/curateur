@@ -333,6 +333,25 @@ def collect_ratings(yt, cfg, state):
             entry = {"title": v["title"], "channel": v["channel"]}
             (L["likes"] if rating == "like" else L["dislikes"]).append(entry)
             news.append(("👍 " if rating == "like" else "👎 ") + v["title"])
+
+    # 👍 / 👎 mis ailleurs sur YouTube (hors sélection) : pris aussi, si c'est du contenu long
+    known = set(L.setdefault("rated_ids", []))
+    for rating in ("like", "dislike"):
+        try:
+            res = call(yt.videos().list(part="snippet,contentDetails", myRating=rating, maxResults=50))
+        except HttpError as e:
+            print(f"⚠️  Lecture des {rating}s impossible : {e}")
+            continue
+        for v in res.get("items", []):
+            if v["id"] in known or v["id"] in state["added"]:
+                continue
+            known.add(v["id"])
+            if duration_min(v["contentDetails"]["duration"]) < cfg["min_duration_min"]:
+                continue
+            entry = {"title": v["snippet"]["title"], "channel": v["snippet"]["channelTitle"]}
+            (L["likes"] if rating == "like" else L["dislikes"]).append(entry)
+            news.append(("👍 " if rating == "like" else "👎 ") + entry["title"])
+    L["rated_ids"] = list(known)[-500:]
     L["likes"], L["dislikes"] = L["likes"][-50:], L["dislikes"][-50:]
 
     # Chaîne bloquée dès N 👎 sans aucun 👍

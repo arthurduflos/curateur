@@ -460,7 +460,10 @@ def main():
         state["archive_seen"] = state["archive_seen"][-5000:]
 
         picks.sort(key=lambda v: (not v.get("prio"), -v["score"]))
+        already = {i["snippet"]["resourceId"]["videoId"] for i in playlist_items(yt, month_id)}
         for v in picks:
+            if v["id"] in already:
+                continue
             if add_to_playlist(yt, month_id, v["id"]):
                 state["added"][v["id"]] = {"title": v["title"], "channel": v["channel"],
                                            "channel_id": v["channel_id"], "date": NOW.isoformat()}

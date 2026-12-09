@@ -32,6 +32,6 @@ sélection meilleure avec le temps.
 
 - **Playlist du mois** (« Novembre », « Décembre »…) : ta sélection, créée automatiquement.
 - **👍 / 👎** sur une vidéo de la sélection : le curateur s'en sert comme exemples pour noter les suivantes. Après 2 👎 sans aucun 👍, la chaîne sort des sources.
-- **Playlist « New »** : enregistre-y une vidéo qui t'inspire (Enregistrer > New). Au run suivant, le curateur suit sa chaîne et/ou son invité, puis déplace la vidéo dans la playlist du mois.
+- **Tes propres ajouts** : quand tu trouves une bonne vidéo, ajoute-la directement à la playlist du mois. Au run suivant, le curateur repère tout ce qu'il n'y a pas mis lui-même et en déduit la chaîne et/ou l'invité à suivre.
 
 Tout ce qui est appris est stocké dans `state.json` (section `learned`) et visible dans le rapport de chaque run.

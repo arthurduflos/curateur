@@ -266,10 +266,7 @@ def seed_playlist(yt, cfg, state, playlists):
         if p["snippet"]["title"] == name:
             state["seed_playlist_id"] = p["id"]
             return p["id"]
-    state["seed_playlist_id"] = create_playlist(
-        yt, cfg, name, "Ajoute ici des vidéos qui t'inspirent : le curateur suivra leur chaîne ou leur invité.")
-    save_state(state)
-    return state["seed_playlist_id"]
+    return None  # plus créée automatiquement : ajoute plutôt tes vidéos directement à la playlist du mois
 
 
 def add_to_playlist(yt, playlist_id, video_id):
@@ -285,19 +282,17 @@ def add_to_playlist(yt, playlist_id, video_id):
         return False
 
 
-def process_seeds(yt, cfg, state, seed_id, month_id):
-    """Pour chaque vidéo de « New » : Claude décide quelle chaîne / quel invité suivre,
-    puis la vidéo passe dans la playlist du mois."""
-    items = playlist_items(yt, seed_id)
-    if not items:
-        return []
-    vids = details(yt, [i["snippet"]["resourceId"]["videoId"] for i in items])
+def learn(yt, cfg, state, video_ids, why):
+    """Claude décide, pour chaque vidéo choisie par toi, quelle chaîne / quel invité suivre."""
+    vids = details(yt, video_ids)
+    if not vids:
+        return {}
     client = anthropic.Anthropic()
     msg = client.messages.create(
         model=cfg["model"], max_tokens=2000,
         system=(
-            "La personne a enregistré ces vidéos YouTube pour signaler qu'elle veut découvrir "
-            "plus de contenus de ce genre. Pour chacune, décide ce qu'il faut suivre :\n"
+            f"La personne {why} : elle veut découvrir plus de contenus de ce genre. "
+            "Pour chacune, décide ce qu'il faut suivre :\n"
             "- follow_channel : true si la chaîne est une émission/créateur de fond à suivre en entier, "
             "false si c'est une chaîne générique, un média généraliste ou une chaîne d'extraits ;\n"
             "- guest : le nom de la personne interviewée à suivre dans tous les podcasts, ou null.\n"
@@ -309,15 +304,13 @@ def process_seeds(yt, cfg, state, seed_id, month_id):
     try:
         decisions = {d["id"]: d for d in json.loads(text)}
     except json.JSONDecodeError:
-        print("⚠️  Réponse illisible pour la playlist New, on réessaiera au prochain run")
-        return []
+        print("⚠️  Réponse illisible pour tes ajouts, on réessaiera au prochain run")
+        return {}
 
-    L, done = state["learned"], []
-    by_id = {v["id"]: v for v in vids}
-    for it in items:
-        vid = it["snippet"]["resourceId"]["videoId"]
-        v, d = by_id.get(vid), decisions.get(vid)
-        if not v or not d:
+    L, done = state["learned"], {}
+    for v in vids:
+        d = decisions.get(v["id"])
+        if not d:
             continue
         if d.get("follow_channel"):
             L["channels"][v["channel_id"]] = v["channel"]
@@ -326,15 +319,52 @@ def process_seeds(yt, cfg, state, seed_id, month_id):
         if guest and guest not in cfg["guests"] + cfg.get("priority_guests", []) and guest not in L["guests"]:
             L["guests"] = (L["guests"] + [guest])[-cfg.get("max_learned_guests", 25):]
         L["seeds"].append({"title": v["title"], "channel": v["channel"]})
-        state["seen"][vid] = NOW.isoformat()
-        if month_id:
-            add_to_playlist(yt, month_id, vid)
-        call(yt.playlistItems().delete(id=it["id"]))
-        done.append(f"{v['title']} — {v['channel']}"
-                    + (" → chaîne suivie" if d.get("follow_channel") else "")
-                    + (f" → invité suivi : {guest}" if guest else ""))
+        state["seen"][v["id"]] = NOW.isoformat()
+        done[v["id"]] = (f"{v['title']} — {v['channel']}"
+                         + (" → chaîne suivie" if d.get("follow_channel") else "")
+                         + (f" → invité suivi : {guest}" if guest else ""))
     L["seeds"] = L["seeds"][-50:]
     return done
+
+
+def process_manual(yt, cfg, state):
+    """Vidéos que TU as ajoutées toi-même dans la playlist du mois (ou du mois précédent) :
+    tout ce que le curateur n'y a pas mis lui-même est un signal de goût."""
+    prev = (NOW.replace(day=1) - dt.timedelta(days=1))
+    known = set(state["added"]) | set(state["learned"].setdefault("manual_ids", []))
+    new = []
+    for key in (f"{prev:%Y-%m}", f"{NOW:%Y-%m}"):
+        pid = state["playlists"].get(key)
+        if not pid:
+            continue
+        for it in playlist_items(yt, pid):
+            vid = it["snippet"]["resourceId"]["videoId"]
+            if vid not in known:
+                known.add(vid)
+                new.append(vid)
+    if not new:
+        return []
+    done = learn(yt, cfg, state, new, "a ajouté elle-même ces vidéos YouTube à sa playlist")
+    state["learned"]["manual_ids"] = (state["learned"]["manual_ids"] + list(done))[-1000:]
+    return list(done.values())
+
+
+def process_seeds(yt, cfg, state, seed_id, month_id):
+    """Ancienne playlist « New » (toujours prise en compte) : même apprentissage,
+    puis la vidéo passe dans la playlist du mois."""
+    items = playlist_items(yt, seed_id)
+    if not items:
+        return []
+    done = learn(yt, cfg, state, [i["snippet"]["resourceId"]["videoId"] for i in items],
+                 "a enregistré ces vidéos YouTube dans une playlist d'inspiration")
+    for it in items:
+        vid = it["snippet"]["resourceId"]["videoId"]
+        if vid not in done:
+            continue
+        if month_id and add_to_playlist(yt, month_id, vid):
+            state["learned"].setdefault("manual_ids", []).append(vid)
+        call(yt.playlistItems().delete(id=it["id"]))
+    return list(done.values())
 
 
 def collect_ratings(yt, cfg, state):
@@ -413,7 +443,10 @@ def main():
 
         # 1. Tes retours : 👍/👎 et playlist « New »
         log += collect_ratings(yt, cfg, state)
-        log += ["🌱 " + s for s in process_seeds(yt, cfg, state, seed_playlist(yt, cfg, state, playlists), month_id)]
+        seed_id = seed_playlist(yt, cfg, state, playlists)
+        if seed_id:
+            log += ["🌱 " + s for s in process_seeds(yt, cfg, state, seed_id, month_id)]
+        log += ["➕ " + s for s in process_manual(yt, cfg, state)]
         save_state(state)
 
         # 2. Nouvelles vidéos

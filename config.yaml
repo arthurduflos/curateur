@@ -26,6 +26,7 @@ channels:
 priority_guests:
   - "Xavier Niel"
   - "Mark Manson"
+  - "Philippe Starck"
 priority_threshold: 6
 
 # Archives : chaque run ajoute aussi jusqu'à N vidéos plus anciennes de qualité

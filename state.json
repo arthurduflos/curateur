@@ -62,7 +62,7 @@
   "pZKxSVkZLG8": "2026-11-23T10:21:47.986046+00:00",
   "QBmwTQ797R4": "2026-11-23T10:21:47.986046+00:00",
   "2l6UI3UTn0I": "2026-11-23T10:21:47.986046+00:00",
-  "v1X9Fqs5a14": "2026-11-23T10:21:47.986046+00:00",
+  "v1X9Fqs5a14": "2026-12-14T21:02:58.641241+00:00",
   "qOJv2sMoZqU": "2026-11-23T10:21:47.986046+00:00",
   "z3wrlLsmY4c": "2026-11-23T10:21:47.986046+00:00",
   "cBJ3ZB8I12U": "2026-11-23T10:21:47.986046+00:00",
@@ -222,7 +222,18 @@
   "oK9t-p3jRfY": "2026-11-30T16:24:32.988604+00:00",
   "8zo0sFIhTPI": "2026-11-30T16:24:32.988604+00:00",
   "x6UPB5I56Ek": "2026-11-30T16:24:32.988604+00:00",
-  "A1x9dlvDRyI": "2026-11-30T16:24:32.988604+00:00"
+  "A1x9dlvDRyI": "2026-11-30T16:24:32.988604+00:00",
+  "91d0FtrrB2k": "2026-12-14T21:02:58.641241+00:00",
+  "9qutzLkLLEs": "2026-12-14T21:02:58.641241+00:00",
+  "gZHTgL8lmHk": "2026-12-14T21:02:58.641241+00:00",
+  "f4r3aUiWpQY": "2026-12-14T21:02:58.641241+00:00",
+  "JtqP8AufO64": "2026-12-14T21:02:58.641241+00:00",
+  "0cn3VBjfN8g": "2026-12-14T21:02:58.641241+00:00",
+  "vKNzhH50wQ8": "2026-12-14T21:02:58.641241+00:00",
+  "RttpeNc-UxY": "2026-12-14T21:02:58.641241+00:00",
+  "bz5Hjk40FD4": "2026-12-14T21:02:58.641241+00:00",
+  "sXCKgEl9hBo": "2026-12-14T21:02:58.641241+00:00",
+  "DTDv80tCGSU": "2026-12-14T21:02:58.641241+00:00"
  },
  "channel_ids": {
   "@lexfridman": "UCSHZKyawb77ixDdsGog4iWA",
@@ -231,11 +242,13 @@
   "@Le_Precepteur": "UCvRgiAmogg7a_BgQ_Ftm6fA",
   "@AcquiredFM": "UCyFqFYfTW2VoIQKylJ04Rtw",
   "@DwarkeshPatel": "UCXl4i9dYBrFOabk0xGmbkRA",
-  "@AurelieLeveau": "UC_fDgzIlMYVB3oAWwHjQ53Q"
+  "@AurelieLeveau": "UC_fDgzIlMYVB3oAWwHjQ53Q",
+  "@askvinh": "UC9K9Wnz6t4cLnCdTzAVrXqQ"
  },
  "playlists": {
   "2026-09": "PLGH_JdQGW0gg",
-  "2026-11": "PLG68yw8sXvIM"
+  "2026-11": "PLG68yw8sXvIM",
+  "2026-12": "PLWMEIPVezl5M"
  },
  "added": {
   "pR4BniAVqnc": {
@@ -384,12 +397,148 @@
   }
  },
  "learned": {
-  "channels": {},
-  "guests": [],
+  "channels": {
+   "UCQ1ffXBtmuSbSxmaM363-eA": "Matthieu Stefani - Génération Do It Yourself",
+   "UCznv7Vf9nBdJYvBagFdAHWw": "Tim Ferriss",
+   "UCSHZKyawb77ixDdsGog4iWA": "Lex Fridman",
+   "UC-BbfaMLtfthVAtMq_zeZnA": "Tim Pool Show",
+   "UC0TnW9acNxqeojxXDMbohcA": "Mark Manson",
+   "UCO6CYYvDCcggyoqNE1nDWPQ": "Katie Miller Pod",
+   "UCh_dVD10YuSghle8g6yjePg": "Naval"
+  },
+  "guests": [
+   "Andy Yen",
+   "Larry Lawton",
+   "Mark Cuban",
+   "Alain Dinin"
+  ],
   "blocked": {},
-  "likes": [],
-  "dislikes": [],
-  "seeds": []
+  "likes": [
+   {
+    "title": "Kevin Polizzi : L'IA au service de l'engagement et de l'impact du Rotary",
+    "channel": "Rotary District 1660"
+   },
+   {
+    "title": "Podcast \"À l'arrache ou quoi ?\" #10 \"Un vrai Scrum Master, ça existe vraiment ?\"",
+    "channel": "Johan Dufour"
+   },
+   {
+    "title": "Le pouvoir des couleurs | Jean-Gabriel Causse | TEDxDunkerque",
+    "channel": "TEDx Talks"
+   },
+   {
+    "title": "Yo La Tengo Live @ National Sawdust | Pitchfork Live",
+    "channel": "Pitchfork"
+   },
+   {
+    "title": "Al'Tarba - La Nuit se Lève (Full Album)",
+    "channel": "Al'tarba"
+   }
+  ],
+  "dislikes": [
+   {
+    "title": "ABDOMINAUX MEILLEURS EXERCICES 10 MINUTES !",
+    "channel": "Tibo InShape RAW"
+   }
+  ],
+  "seeds": [
+   {
+    "title": "L'avenir de la défense européenne - Hadrien Canter, drones Alta Ares",
+    "channel": "Matthieu Stefani - Génération Do It Yourself"
+   },
+   {
+    "title": "Nos politiques sabotent le seul atout de la tech européenne - Andy Yen, CEO de Proton",
+    "channel": "Matthieu Stefani - Génération Do It Yourself"
+   },
+   {
+    "title": "De recalé de Top Chef à star des réseaux sociaux : l'ascension FULGURANTE d'Eloy Spinnler",
+    "channel": "Matthieu Stefani - Génération Do It Yourself"
+   },
+   {
+    "title": "Q&A with Tim — How to Get Unstuck, Resilience in Hard Times, Tools for Brain Health, and More",
+    "channel": "Tim Ferriss"
+   },
+   {
+    "title": "GTA 6, Crime, Jewel Heists, Prison, Corrupt Cops, Mafia, Miami & Money | Lex Fridman Podcast #505",
+    "channel": "Lex Fridman"
+   },
+   {
+    "title": "The Singularity is Here with Elon Musk",
+    "channel": "Tim Pool Show"
+   },
+   {
+    "title": "Mark Cuban: Shark Tank, DEI & Wokeism Debate, Elon Musk, Politics & Drugs | Lex Fridman Podcast #422",
+    "channel": "Lex Fridman"
+   },
+   {
+    "title": "Family, Solved",
+    "channel": "Mark Manson"
+   },
+   {
+    "title": "How to Get Lucky, Solved",
+    "channel": "Mark Manson"
+   },
+   {
+    "title": "Elon Musk on DOGE, AI, & Are we in a Simulation? | KMP Ep.18",
+    "channel": "Katie Miller Pod"
+   },
+   {
+    "title": "On Artificial Intelligence",
+    "channel": "Naval"
+   },
+   {
+    "title": "L'État prend 90 milliards à l'immobilier : Alain Dinin dit tout sur la crise du logement",
+    "channel": "hemea : Architecture & Rénovation "
+   }
+  ],
+  "rated_ids": [
+   "kYgg1XZ5i1o",
+   "vxIfzxUqLjc",
+   "kqbgDyyNmyY",
+   "zT8E4KG2CDQ",
+   "54fea7wuV6s",
+   "OvPGpC2KYy0",
+   "_hM4NUG67mk",
+   "Wxql-WgR1lQ",
+   "ZX8QYu4T-cI",
+   "NZ6HdaDazqE",
+   "ZeKaHBMKows",
+   "HT3U7a9cjU4",
+   "Trd3lrb2CC8",
+   "9kPQiAJv4fo",
+   "PheVrDBDTL4",
+   "TnYCHohAMS8",
+   "nqg26efN8rw",
+   "wX8eSe1SZks",
+   "_GsnTqhUjx4",
+   "0h4h9g13cIA",
+   "Ru7jLnLA4ks",
+   "mjsz6_QnaXI",
+   "oAncODpky6E",
+   "Pz29ToCtd1U",
+   "a9PKXTyvVD8",
+   "Nxpl7judCwY",
+   "k_YNwAZkoFc",
+   "5Pno9fxvC5Y",
+   "Dbjen2JpQLk",
+   "7qTyKS-5MQY",
+   "6_5w5p7kiZU"
+  ],
+  "manual_ids": [
+   "91d0FtrrB2k",
+   "9qutzLkLLEs",
+   "gZHTgL8lmHk",
+   "f4r3aUiWpQY",
+   "v1X9Fqs5a14",
+   "JtqP8AufO64",
+   "0cn3VBjfN8g",
+   "vKNzhH50wQ8",
+   "RttpeNc-UxY",
+   "bz5Hjk40FD4",
+   "sXCKgEl9hBo",
+   "DTDv80tCGSU"
+  ]
  },
- "seed_playlist_id": "PLBX-RhA2HunE"
+ "seed_playlist_id": "PLBX-RhA2HunE",
+ "archive_cursor": 3
 }
